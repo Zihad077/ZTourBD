@@ -2,7 +2,7 @@
 const PAY={bKash:'01XXXXXXXXX',Nagad:'01XXXXXXXXX'}, MIN_WD=100;
 const CATS=['BR MATCH','BR SURVIVAL','PROLEAGUE MATCH','CLASH SQUAD','LONE WOLF','CS 2 VS 2','CS 1 VS 1','LONE WOLF 2 VS 2','LONE WOLF 1 VS 1','CUSTOM','FREE MATCH'];
 const mk=(id,cat,min,fee)=>({id,cat,mode:'Solo',map:'Bermuda',time:Date.now()+min*6e4,fee,prize:fee*30,kill:10,slots:48,joined:[],room:'8472916',pass:'ZTBD2026',results:null});
-const seed=()=>({users:[{name:'Demo Player',email:'demo@ztour.bd',pw:'demo123',uid:'284756391',dep:500,win:200},{name:'Admin',email:'admin@ztour.bd',pw:'admin123',uid:'0',dep:0,win:0,admin:1}],matches:[mk(1,'BR MATCH',8,20),mk(2,'CLASH SQUAD',180,50),mk(3,'FREE MATCH',300,0)],tx:[],notice:'Room ID & Password 10 minutes before match.',me:null,ro:false,lang:'en'});
+const seed=()=>({users:[{name:'Demo Player',email:'demo@ztour.bd',pw:'demo123',uid:'284756391',dep:500,win:200},{name:'Admin',email:'admin@ztour.bd',pw:'admin123',uid:'0',dep:0,win:0,admin:1}],matches:[mk(1,'BR MATCH',8,20),mk(2,'CLASH SQUAD',180,50),mk(3,'FREE MATCH',300,0)],tx:[],notice:'Room ID & Password 5-10 min before match',me:null,ro:false,lang:'en'});
 let D=JSON.parse(localStorage.getItem('ztbd')||'null')||seed(), cat='';
 const save=()=>localStorage.setItem('ztbd',JSON.stringify(D));
 const me=()=>D.users.find(u=>u.email===D.me);
@@ -13,7 +13,7 @@ const player=()=>{need(!D.ro,'Demo mode: actions are off');const u=me();need(u&&
 const admin=()=>need(me()&&me().admin,'Admin only');
 const log=(email,type,amt,status,extra={})=>D.tx.unshift({id:Date.now()+Math.random(),email,type,amt,status,...extra});
 const A={
- login(f){const u=D.users.find(u=>(u.email===f.email)&&u.pw===f.pw);need(u,'Wrong email or password');need(!u.banned,'Account banned');D.me=u.email;D.ro=false},
+ login(f){const u=D.users.find(u=>(u.email===f.email)&&u.pw===f.pw&&(!f.name||u.name.toLowerCase()===f.name.trim().toLowerCase()));need(u,'Wrong login details');need(!u.banned,'Account banned');D.me=u.email;D.ro=false},
  register(f){need(/^\S+@\S+\.\S+$/.test(f.email)&&f.pw.length>=6&&/^\d{5,15}$/.test(f.uid)&&/^\w{3,}$/.test(f.name),'Check: username, email, password 6+, UID numbers');need(!D.users.some(u=>u.email===f.email||u.uid===f.uid),'Email or UID already used');D.users.push({...f,dep:0,win:0});D.me=f.email;D.ro=false},
  demo(){D.me='demo@ztour.bd';D.ro=true},
  join(id){const u=player(),m=D.matches.find(m=>m.id==id);need(!m.results&&m.time>Date.now(),'Match closed');need(!m.joined.includes(u.email),'Already joined');need(m.joined.length<m.slots,'Slot full');need(u.dep+u.win>=m.fee,'Low balance. Please deposit');const d=Math.min(u.dep,m.fee);u.dep-=d;u.win-=m.fee-d;m.joined.push(u.email);log(u.email,'entry',m.fee,'approved')},
@@ -39,19 +39,19 @@ ${m.results?`<details><summary>${T('View Result','ফলাফল')}</summary>${
 const list=a=>a.map(card).join('')||'<p><small>—</small></p>';
 const ic=n=>`<svg viewBox="0 0 24 24">${{home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',my:'<path d="M4 4l16 16M20 4L4 20"/>',wallet:'<path d="M3 6h18v13H3zM15 12h6"/>',results:'<path d="M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/>',profile:'<path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-10 15-10 16 0"/>',mail:'<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>',lock:'<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/>'}[n]}</svg>`;
 function draw(){const u=me(),p=u?location.hash.slice(1)||'home':'login',$=s=>document.querySelector(s);
-$('header').innerHTML=`<span class="logo"><i>Z</i><span><b>Z TOUR BD</b><small>${u?'FREE FIRE TOURNAMENT':'Free Fire Tournament Bangladesh'}</small></span></span>${u?`<span><button class="lg" onclick="act('lang')">${D.lang==='bn'?'বাংলা | E':'বা | EN'}</button> <a class="bal" href="#wallet">▣ Tk ${u.dep+u.win}</a></span>`:`<button class="lg" onclick="act('lang')">🌐 ${D.lang==='bn'?'বাংলা | E':'BANGLA | <b>EN</b>'}</button>`}`;
+$('header').innerHTML=`<span class="logo"><i></i><span><b>Z TOUR BD</b><small>${u?'FREE FIRE TOURNAMENT':'Free Fire Tournament Bangladesh'}</small></span></span>${u?`<span><button class="lg" onclick="act('lang')">${D.lang==='bn'?'বাংলা | E':'বা | EN'}</button> <a class="bal" href="#wallet">▣ Tk ${u.dep+u.win}</a></span>`:`<button class="lg" onclick="act('lang')">🌐 ${D.lang==='bn'?'বাংলা | E':'BANGLA | <b>EN</b>'}</button>`}`;
 $('nav').innerHTML=u?[['home','Home','হোম'],['my','Matches','ম্যাচ'],['wallet','Wallet','ওয়ালেট'],['results','Results','ফলাফল'],['profile','Profile','প্রোফাইল']].map(x=>`<a class="${p===x[0]?'on':''}" href="#${x[0]}">${ic(x[0])}<br>${T(x[1],x[2])}</a>`).join(''):'';
 let h='';
 if(!u){const f=(l,n,ph,t,i)=>`<label>${l}</label><div class="f"><i>${ic(i)}</i><input name="${n}" type="${t}" placeholder="${ph}">${n==='pw'?`<span onclick="const x=this.previousSibling;x.type=x.type==='text'?'password':'text'">👁</span>`:''}</div>`;
 h=`<div class="hero"><h1>${T('Welcome<br>Back','আবার<br>স্বাগতম')}</h1><p>${T("Login to join today's matches",'আজকের ম্যাচে যোগ দিতে লগইন করুন')}</p></div>
-<div class="box"><form onsubmit="return send('login',this)">${f(T('Email','ইমেইল'),'email',T('Enter your email address','ইমেইল লিখুন'),'email','mail')}${f(T('Password','পাসওয়ার্ড'),'pw',T('Enter your password','পাসওয়ার্ড লিখুন'),'password','lock')}
+<div class="box"><form onsubmit="return send('login',this)">${f(T('Username','ইউজারনেম'),'name',T('Enter your username','ইউজারনেম লিখুন'),'text','profile')}${f(T('Email','ইমেইল'),'email',T('Enter your email address','ইমেইল লিখুন'),'email','mail')}${f(T('Password','পাসওয়ার্ড'),'pw',T('Enter your password','পাসওয়ার্ড লিখুন'),'password','lock')}
 <a class="fg" href="https://t.me/Sapport07Z">${T('Forgot password?','পাসওয়ার্ড ভুলে গেছেন?')}</a><button class="r big">${T('LOGIN','লগইন')}</button></form><div class="or">${T('or','অথবা')}</div>
 <details><summary class="pill">${T('Create Account','অ্যাকাউন্ট খুলুন')}</summary>${form('register',inp('name','Username')+inp('email','Email')+inp('pw','Password','password')+inp('uid','Free Fire UID'),'Register')}</details>
 <button class="pill demo" onclick="act('demo')"><i>▶</i><span><b>${T('Demo Mode','ডেমো মোড')}</b><small>${T('Try the app first — actions disabled','আগে দেখে নিন — অ্যাকশন বন্ধ')}</small></span></button></div>
 <p class="mid">${T('Need help? Support:','সাহায্য লাগবে?')} <a href="https://t.me/Sapport07Z"><b>@Sapport07Z</b></a></p><p class="mid"><span class="age">18+ only</span></p>`}
 else if(p==='home'){const S=['Solo • Duo • Squad','Last man standing','Pro players only','4 vs 4','1 vs 1','Duo clash','Solo clash','2 vs 2','1 vs 1','Custom room','No entry fee'],E=['🪂','🥷','🏆','⚔️','🐺','🔫','🎯','🐺','🗡️','🏙️','🎁'];
 h=`<div class="hi"><i>${esc(u.name[0])}</i><div><h2>${T('Welcome','স্বাগতম')}, ${esc(u.name)}</h2><small>${T('Find and join tournaments','টুর্নামেন্ট খুঁজে যোগ দিন')}</small></div></div><div class="note"><i>📢</i><div><b>${T('Notice Board','নোটিশ বোর্ড')}</b><br><small>${esc(D.notice)}</small></div></div>
-<div class="g">${CATS.map((c,i)=>`<a class="cat" href="#cat" onclick="cat=${i}"><i data-e="${E[i]}" style="background-image:url(assets/cat${i}.jpg)"></i><div><b>${c==='PROLEAGUE MATCH'?'PROLEAGUE':c}</b><small>${S[i]}</small><em>${D.matches.filter(m=>m.cat===c&&!m.results).length} open</em></div></a>`).join('')}</div>`}
+<div class="g">${CATS.map((c,i)=>`<a class="cat" href="#cat" onclick="cat=${i}"><i data-e="${E[i]}"></i><div><b>${c==='PROLEAGUE MATCH'?'PROLEAGUE':c}</b><small>${S[i]}</small><em>${D.matches.filter(m=>m.cat===c&&!m.results).length} open</em></div></a>`).join('')}</div>`}
 else if(p==='cat'){const a=D.matches.filter(m=>m.cat===CATS[cat||0]),n=Date.now();h=`<h2>${CATS[cat||0]}</h2><h3>Upcoming</h3>${list(a.filter(m=>!m.results&&m.time>n))}<h3>Ongoing</h3>${list(a.filter(m=>!m.results&&m.time<=n))}<h3>Completed</h3>${list(a.filter(m=>m.results))}`}
 else if(p==='my')h='<h2>My Matches</h2>'+list(D.matches.filter(m=>m.joined.includes(u.email)));
 else if(p==='results')h='<h2>Results</h2>'+list(D.matches.filter(m=>m.results));
