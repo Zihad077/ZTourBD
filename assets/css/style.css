@@ -1260,3 +1260,7 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff;caret-color:#fff;transition:
   body::before,body::after{display:none}
   body{background:#fff;color:#111}
 }
+
+/* pin the page so the background cannot shift */
+html,body{height:100%;overflow:hidden!important}
+body{position:fixed;inset:0;width:100%}
