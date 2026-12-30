@@ -30,6 +30,20 @@
   var l=localStorage.getItem('ztour-lang')||localStorage.getItem('gameswin-lang');
   if(l==='bn'||l==='en')document.documentElement.setAttribute('lang',l);
 }catch(e){}})();
+
+/* Screenshot zoom modal */
+var shotModal = document.getElementById('shotModal');
+var shotModalImg = document.getElementById('shotModalImg');
+document.querySelectorAll('[data-shot]').forEach(function(card){
+  card.addEventListener('click', function(){
+    shotModalImg.src = 'assets/' + card.getAttribute('data-shot');
+    shotModal.classList.add('open');
+  });
+});
+document.getElementById('shotClose').addEventListener('click', function(){ shotModal.classList.remove('open'); });
+shotModal.addEventListener('click', function(e){ if(e.target === shotModal) shotModal.classList.remove('open'); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') shotModal.classList.remove('open'); });
+
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -315,6 +329,23 @@ html.js .reveal:not(.in){opacity:0;transform:translateY(20px)}
   .dl,.lang-thumb,.lang-toggle button,main,.mode,.pay-chips>span,.brand img,
   .support-fab,.support-link,.tg-ic svg{transition:none}
 }
+
+/* App screen showcase */
+.showcase{padding-top:30px}
+.screen-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.screen-card{display:flex;flex-direction:column;gap:10px;align-items:center;padding:12px;min-width:0;width:100%;color:#fff;font:inherit;cursor:zoom-in;text-align:center}
+.screen-card img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:12px;background:#09090d}
+.screen-card span{font-size:14px;font-weight:700;color:var(--muted)}
+.admin-showcase{margin-top:18px;padding:16px}
+.admin-showcase summary{font-weight:800;cursor:pointer;padding:5px}
+.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shot-modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:22px}
+.shot-modal.open{display:flex}
+.shot-modal img{max-width:100%;max-height:90vh;object-fit:contain;border-radius:12px}
+.shot-modal button{position:absolute;right:20px;top:15px;border:1px solid #ffffff55;background:#222;color:white;border-radius:50%;width:42px;height:42px;font-size:30px;line-height:1;cursor:pointer}
+@media(max-width:700px){.screen-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.screen-card{padding:9px}.screen-card img{max-height:420px}.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.screen-grid{gap:8px}.screen-card span{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -397,6 +428,54 @@ html.js .reveal:not(.in){opacity:0;transform:translateY(20px)}
     </div>
   </section>
 
+
+  <section aria-labelledby="screens-h" class="showcase" id="screens">
+    <h2 id="screens-h" class="reveal" data-i18n-html="screensH">অ্যাপের <span class="accent">ভেতরে দেখো</span></h2>
+    <p class="sec-sub reveal" data-i18n="screensSub">Z Tour BD অ্যাপের বিভিন্ন স্ক্রিন এক নজরে দেখে নাও।</p>
+    <div class="screen-grid">
+      <button class="screen-card glass reveal" type="button" data-shot="2-login-register.png" aria-label="Login and register screen">
+        <img src="assets/2-login-register.png" alt="Z Tour BD login and register screen" loading="lazy"><span>Login / Register</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="3-home-categories.png" aria-label="Home categories screen">
+        <img src="assets/3-home-categories.png" alt="App home and tournament categories" loading="lazy"><span>Home & Categories</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="4-matches.png" aria-label="Tournament matches screen">
+        <img src="assets/4-matches.png" alt="Tournament matches" loading="lazy"><span>Matches</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="5-my-match-room.png" aria-label="My match room screen">
+        <img src="assets/5-my-match-room.png" alt="My match room details" loading="lazy"><span>My Match / Room</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="6-wallet.png" aria-label="Wallet screen">
+        <img src="assets/6-wallet.png" alt="Wallet and balance screen" loading="lazy"><span>Wallet</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="7-results.png" aria-label="Tournament results screen">
+        <img src="assets/7-results.png" alt="Tournament results" loading="lazy"><span>Results</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="8-leaderboard.png" aria-label="Leaderboard screen">
+        <img src="assets/8-leaderboard.png" alt="Leaderboard" loading="lazy"><span>Leaderboard</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="9-profile.png" aria-label="Profile screen">
+        <img src="assets/9-profile.png" alt="Player profile" loading="lazy"><span>Profile</span>
+      </button>
+      <button class="screen-card glass reveal" type="button" data-shot="10-rules-support.png" aria-label="Rules and support screen">
+        <img src="assets/10-rules-support.png" alt="Rules and support" loading="lazy"><span>Rules & Support</span>
+      </button>
+    </div>
+    <details class="admin-showcase glass reveal">
+      <summary>Admin Panel Preview</summary>
+      <div class="screen-grid admin-grid">
+        <button class="screen-card glass" type="button" data-shot="admin-1-dashboard.png"><img src="assets/admin-1-dashboard.png" alt="Admin dashboard" loading="lazy"><span>Dashboard</span></button>
+        <button class="screen-card glass" type="button" data-shot="admin-2-matches.png"><img src="assets/admin-2-matches.png" alt="Admin matches management" loading="lazy"><span>Matches</span></button>
+        <button class="screen-card glass" type="button" data-shot="admin-3-users-results.png"><img src="assets/admin-3-users-results.png" alt="Admin users and results" loading="lazy"><span>Users & Results</span></button>
+        <button class="screen-card glass" type="button" data-shot="admin-4-deposits-withdraws.png"><img src="assets/admin-4-deposits-withdraws.png" alt="Admin deposits and withdrawals" loading="lazy"><span>Deposits & Withdrawals</span></button>
+      </div>
+    </details>
+  </section>
+  <div class="shot-modal" id="shotModal" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button type="button" id="shotClose" aria-label="Close screenshot preview">×</button>
+    <img id="shotModalImg" src="" alt="Expanded app screenshot">
+  </div>
+
   <section aria-labelledby="join-h">
     <h2 id="join-h" class="reveal" data-i18n-html="joinH">কীভাবে <span class="accent">জয়েন করবে</span></h2>
     <div class="steps">
@@ -463,7 +542,7 @@ var STR = {
   bn: {
     kicker:"Z Tour BD", h1a:"খেলো", h1b:"জিতো", h1c:"এনজয় করো",
     lead:'অ্যাপ থেকে টুর্নামেন্টে জয়েন করো, ম্যাচের সময় <span class="keep">রুম আইডি ও পাসওয়ার্ড</span> পেয়ে যাও, আর স্কিল দিয়ে জিতে নাও প্রাইজ।',
-    download:"অ্যাপ ডাউনলোড করো", download2:"Z Tour BD ডাউনলোড করো",
+    download:"অ্যাপ ডাউনলোড করো", download2:"Z Tour BD ডাউনলোড করো", screensH:"অ্যাপের <span class=\"accent\">ভেতরে দেখো</span>", screensSub:"Z Tour BD অ্যাপের বিভিন্ন স্ক্রিন এক নজরে দেখে নাও.",
     age:"১৮+ শুধুমাত্র। দায়িত্ব নিয়ে খেলো — জয় কখনো নিশ্চিত নয়।",
     featH:'অ্যাপে যা যা <span class="accent">পাবে</span>',
     f1t:"টুর্নামেন্ট", f1p:"Solo, Duo ও Squad — নিজের স্টাইলে ম্যাচ বেছে নাও।",
@@ -494,7 +573,7 @@ var STR = {
   en: {
     kicker:"Z Tour BD", h1a:"Play", h1b:"Win", h1c:"Enjoy",
     lead:'Join tournaments from the app, get the <span class="keep">room ID &amp; password</span> at match time, and win prizes with your skill.',
-    download:"Download App", download2:"Download Z Tour BD",
+    download:"Download App", download2:"Download Z Tour BD", screensH:"Explore the <span class=\"accent\">App</span>", screensSub:"Take a look at the Z Tour BD app screens.",
     age:"18+ only. Play responsibly — winning is never guaranteed.",
     featH:'Inside the <span class="accent">app</span>',
     f1t:"Tournaments", f1p:"Solo, Duo & Squad matches — pick the mode that fits your style.",
@@ -674,4 +753,3 @@ if('IntersectionObserver' in window && !reduceMotion){
 </script>
 </body>
 </html>
-<a href="app.html" style="position:fixed;left:14px;bottom:14px;z-index:9999;background:#e8112d;color:#fff;padding:12px 20px;border-radius:14px;font:700 15px sans-serif;text-decoration:none">Login / Play</a>
