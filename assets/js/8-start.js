@@ -100,8 +100,7 @@ document.addEventListener("error",function(e){
     if(app){
       var max=app.scrollHeight-app.clientHeight;
       if(max>2){
-        if(app.scrollTop<=0)app.scrollTop=1;
-        else if(app.scrollTop>=max)app.scrollTop=max-1;
+        if(app.scrollTop>=max)app.scrollTop=max-1;
       }
     }
   },{passive:true});
@@ -157,3 +156,30 @@ render();
     .then(function(){hideLoader(token,600);});
 })();
 
+
+/* Pull down to refresh. Done in JS so the page and background never move. */
+(function(){
+  var y0=0,x0=0,pull=0,on=false,dot=document.createElement("div");
+  dot.textContent="↻";
+  dot.style.cssText="position:fixed;left:50%;top:0;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#e8112d;color:#fff;font:700 24px/42px sans-serif;text-align:center;z-index:300;pointer-events:none;transform:translateY(-60px)";
+  document.body.appendChild(dot);
+  function end(go){
+    if(go&&on&&pull>120){on=false;location.reload();return;}
+    on=false;pull=0;dot.style.transform="translateY(-60px)";
+  }
+  document.addEventListener("touchstart",function(e){
+    var app=document.getElementById("app");
+    on=e.touches.length===1&&app&&app.scrollTop<=0&&!(e.target.closest&&e.target.closest(".overlay,.sheet,.chat-box,#loader,.bottomnav,input,textarea,select"));
+    pull=0;if(on){y0=e.touches[0].clientY;x0=e.touches[0].clientX;}
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!on)return;
+    if(e.touches.length!==1){end(false);return;}
+    pull=e.touches[0].clientY-y0;
+    if(Math.abs(e.touches[0].clientX-x0)>Math.abs(pull))pull=0;
+    var d=Math.max(0,Math.min(pull,150));
+    dot.style.transform="translateY("+(d-60)+"px) rotate("+d*3+"deg)";
+  },{passive:true});
+  document.addEventListener("touchend",function(){end(true);});
+  document.addEventListener("touchcancel",function(){end(false);});
+})();

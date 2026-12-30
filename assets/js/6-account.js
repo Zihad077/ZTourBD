@@ -7,7 +7,8 @@ function walletView(){
   function method(id,name){
     return '<button class="pay-method'+(S.walletMethod===id?" on":"")+'" aria-pressed="'+(S.walletMethod===id)+'" onclick="S.walletMethod=\''+id+'\';render()"><span class="pay-logo '+id+'">'+(id==="bkash"?"b":"N")+'</span><span><h4>'+name+'</h4><p>Mobile Banking</p></span><span class="radio-dot">'+ic("check")+"</span></button>";
   }
-  var myTx=DB.txs.filter(function(x){return x.userId===u.id;});
+  /* Deposits and withdraws are already listed from payments, so skip their log copies. */
+  var myTx=DB.txs.filter(function(x){return x.userId===u.id&&!/^(Deposit|Withdraw) via /.test(x.label);});
   var myPay=DB.payments.filter(function(p){return p.userId===u.id;}).map(function(p){
     return {id:p.id,label:(p.type==="deposit"?t("deposit"):t("withdraw"))+" via "+(p.method==="bkash"?"bKash":"Nagad"),amount:p.type==="deposit"?p.amount:-p.amount,time:p.time,kind:p.type,status:p.status};
   });
